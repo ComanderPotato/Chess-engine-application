@@ -3,15 +3,16 @@ import { Types } from "mongoose";
 import {
   FriendRequestAction,
   FriendRequestDirection,
-  IUserCredentials,
+  UserCredentialsDTO,
+  UpdateUserDTO,
 } from "./user.types.js";
 import { ClientSession } from "mongoose";
 import { Internal } from "@/shared/errors/server.error.js";
 import { MongoId } from "@/shared/types/data.types.js";
-import { UpdateUserDTO } from "@/shared/types/user.types.js";
+import { NotFound } from "@/shared/errors/client.error.js";
 
 export async function createUser(
-  credentials: IUserCredentials,
+  credentials: UserCredentialsDTO,
   session: ClientSession | null = null,
 ): Promise<UserDocument> {
   const [user] = await UserModel.create([credentials], { session });
@@ -202,10 +203,10 @@ export async function findUserWithFriendsById(
 export async function findFriendsById(
   userId: MongoId,
   session: ClientSession | null = null,
-): Promise<UserDocument[] | null> {
+): Promise<UserDocument[]> {
   const user = await findUserWithFriendsById(userId, session);
 
-  if (!user) return null;
+  if (!user) throw new NotFound(`User not found with id ${userId}`);
   return user.friends ?? [];
 }
 

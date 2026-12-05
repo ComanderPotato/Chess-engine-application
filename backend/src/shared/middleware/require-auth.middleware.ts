@@ -13,7 +13,7 @@ export async function requireAuth(req: Req, res: Res, next: Next) {
     next();
     return;
   }
-  const user = await userService.getById(session.userId.toString());
+  const user = await userService.getUserProfile(session.userId.toString());
   res.locals.user = user;
   next();
 }

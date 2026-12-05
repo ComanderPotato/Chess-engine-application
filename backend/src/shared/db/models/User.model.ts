@@ -25,8 +25,14 @@ export interface IUser {
 }
 export const UserSchema = new Schema<IUser>(
   {
-    username: { type: String, required: true },
-    email: { type: String, required: true },
+    username: { type: String, required: true, unique: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
     passwordHash: { type: String, required: true },
     firstName: { type: String, default: "" },
     lastName: { type: String, default: "" },
@@ -38,7 +44,7 @@ export const UserSchema = new Schema<IUser>(
         default: [],
       },
     ],
-    elo: { type: Number, default: 500 },
+    elo: { type: Number, default: 500, min: 0 },
     country: { type: String, default: "" },
     friendRequests: {
       type: FriendRequestSchema,

@@ -40,13 +40,13 @@ export async function sendMessage(
   req: Req<IConversationByIdParams, IMessageBody>,
   res: Res,
 ) {
-  const senderId = res.locals.user.id;
-  const { conversationId } = req.params;
-  const { content } = req.body;
-  const message = await conversationService.sendMessage(
-    senderId,
-    conversationId,
-    content,
-  );
-  res.status(201).json({ message });
+  // const senderId = res.locals.user.id;
+  // const { conversationId } = req.params;
+  // const { content } = req.body;
+  // const message = await conversationService.sendMessage(
+  //   senderId,
+  //   conversationId,
+  //   content,
+  // );
+  // res.status(201).json({ message });
 }

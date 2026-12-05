@@ -3,15 +3,22 @@ import * as userSessionService from "../user-sessions/user-session.service.js";
 import { IUserSession } from "models/User-Session.model.js";
 import { IUser } from "models/User.model.js";
 import { hashPassword, verifyPassword } from "./auth.crypto.js";
-import { Unauthorized } from "@/shared/errors/client.error.js";
+import {
+  BadRequest,
+  NotFound,
+  Unauthorized,
+} from "@/shared/errors/client.error.js";
 import mongoose from "mongoose";
 import {
   AuthResponseDTO,
   LoginUserDTO,
   RegisterUserDTO,
-} from "@/shared/types/auth.types.js";
-import { UserEntity } from "@/shared/types/user.types.js";
-import { UserSessionEntity } from "@/shared/types/user-session.types.js";
+  ResetAuthenticatedPasswordDTO,
+} from "./auth.types.js";
+import { UserEntity } from "../users/user.types.js";
+import { UserSessionEntity } from "../user-sessions/user-session.types.js";
+import * as userRepository from "../users/user.repository.js";
+import { toUserEntity } from "../users/user.util.js";
 
 export async function authenticateUser(
   credentials: LoginUserDTO,
@@ -36,16 +43,16 @@ async function verifyCredentials(
   username: string,
   password: string,
 ): Promise<UserEntity | null> {
-  const user = await userService.getByUsername(username);
+  const user = await userRepository.findByUsername(username);
 
   if (!user) return null;
 
-  const is_valid = await verifyPassword(password, user.passwordHash);
+  const isValid = await verifyPassword(password, user.passwordHash);
 
-  return is_valid ? user : null;
+  return isValid ? toUserEntity(user) : null;
 }
 
-export async function handleSignup(
+export async function handleRegistration(
   credentials: RegisterUserDTO,
 ): Promise<AuthResponseDTO> {
   const session = await mongoose.startSession();
@@ -65,7 +72,6 @@ export async function handleSignup(
         session,
       );
 
-      console.log("Inside transaction");
       const { token, userSession } = await userSessionService.createUserSession(
         user.id,
         session,
@@ -82,6 +88,24 @@ export async function handleSignup(
   } finally {
     await session.endSession();
   }
+}
+export async function handlePasswordReset(
+  user: UserEntity,
+  resetPasswordDTO: ResetAuthenticatedPasswordDTO,
+): Promise<UserEntity> {
+  const fetchedUser = await userRepository.findByEmail(user.email);
+
+  if (!fetchedUser) throw new NotFound("Error");
+  const oldPasswordMatch = await verifyPassword(
+    resetPasswordDTO.oldPassword,
+    fetchedUser.passwordHash,
+  );
+  if (!oldPasswordMatch) throw new BadRequest("Incorrect password");
+  const newPasswordHash = await hashPassword(resetPasswordDTO.newPassword);
+  const updatedUser = await userService.updateUserProfile(user.id, {
+    passwordHash: newPasswordHash,
+  });
+  return updatedUser;
 }
 export async function handleLogout(token: string) {
   const userSession = await userSessionService.getSessionByToken(token);

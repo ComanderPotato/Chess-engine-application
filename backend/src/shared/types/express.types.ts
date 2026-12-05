@@ -1,6 +1,6 @@
 // Or should it be express.types.d.ts?
+import { UserEntity } from "@/features/users/user.types.js";
 import { Request, Response, NextFunction } from "express";
-import { UserDocument } from "models/User.model.js";
 
 export type Req<Params = unknown, Body = unknown, Query = unknown> = Request<
   Params,
@@ -8,7 +8,11 @@ export type Req<Params = unknown, Body = unknown, Query = unknown> = Request<
   Body,
   Query
 >;
-export type Res<T = any> = Response<T>;
+export interface IResponseLocals {
+  user: UserEntity | null;
+}
+
+export type Res<T = any> = Response<T, IResponseLocals>;
 export type Next = NextFunction;
 //
 // export type AuthenticatedReq<

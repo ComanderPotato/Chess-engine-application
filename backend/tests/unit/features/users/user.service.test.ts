@@ -21,7 +21,7 @@ describe("User service", () => {
     });
 
     it("test", async () => {
-      const a = await userService.getById(user.id);
+      const a = await userService.getUsersPublicProfileById(user.id);
       const b = await userService.populateFriends(user.id);
       console.log(a);
       console.log(b);
@@ -36,12 +36,12 @@ describe("User service", () => {
 
     describe("by id", () => {
       it("returns the user with the given id", async () => {
-        const foundUser = await userService.getById(user.id);
+        const foundUser = await userService.getUsersPublicProfileById(user.id);
         expect(foundUser).not.toBeNull();
         assertModel(user, foundUser!, ["id", "email", "username"]);
       });
       it("returns null when the user does not exist", async () => {
-        const foundUser = await userService.getById(
+        const foundUser = await userService.getUsersPublicProfileById(
           generateRandomObjectId().toString(),
         );
         expect(foundUser).toBeNull();

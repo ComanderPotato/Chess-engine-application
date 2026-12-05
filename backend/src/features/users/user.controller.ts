@@ -1,86 +1,79 @@
-//@ts-nocheck
-// import * as userService from "./user.service.js";
-// import { Next, Req, Res } from "@/shared/types/express.types.js";
+import * as userService from "./user.service.js";
+import * as gameService from "../games/game.service.js";
+import { Next, Req, Res } from "@/shared/types/express.types.js";
+import { NotFound, Unauthorized } from "@/shared/errors/client.error.js";
+import { UpdateUserDTO } from "./user.types.js";
+export async function dummy(req: Req, res: Res): Promise<void> {}
 //
 // export async function getUsers(req: Req, res: Res) {
 //   const users = await userService.getUsers();
 // }
 //
-// export async function createUser(req: Req, res: Res) {
-//   const users = await userService.getUsers();
-// }
-//
-// export async function getUsersPublicProfile(
+
+// export async function getUserById(
 //   req: Req<{ userId: string }>,
 //   res: Res,
-// ) {
-//   const users = await userService.getUser(req.params.userId);
+// ): void {
+//   const user = await userService.getById(req.params.userId);
+//   if (!user) {
+//     throw new NotFound("User with id not found");
+//   }
+//   return user;
 // }
 //
-// export function getUsersFriends(req: Req<{ userId: string }>, res: Res) {
-//   const users = await userService.getUser(req.params.userId);
-// }
+// /:userId/games
+
+export async function getUsersPublicProfile(
+  req: Req<{ username: string }>,
+  res: Res,
+): Promise<void> {
+  const userId = req.params.username;
+  console.log("Hello");
+  const user = await userService.getUsersPublicProfileByUsername(userId);
+  res.status(200).json({ user });
+}
+
+export async function getUsersGames(
+  req: Req<{ userId: string }>,
+  res: Res,
+): Promise<void> {
+  const userId = req.params.userId;
+  const games = await gameService.getGamesByUserId(userId);
+  res.status(200).json({ games });
+}
+export async function getUsersFriends(req: Req<{ userId: string }>, res: Res) {
+  const user = await userService.getUsersPublicProfileById(req.params.userId);
+  // userService.populateFriends();
+}
 //
 // export function sendFriendRequest(req: Req<{ userId: string }>, res: Res) {
 //   const users = await userService.sendFriendRequest(req.params.userId);
 // }
 //
-// export function getMe(req: Req, res: Res) {
-//   const id = res.locals.user.id;
-//   const users = await userService.getMyProfile(req.params.userId);
-// }
+export async function getMyUserProfile(req: Req, res: Res) {
+  const user = res.locals.user;
+  if (!user) throw new Unauthorized("Unauthorized access");
+  res.status(200).json({ user: user });
+  // const user = await userService.getUsersPublicProfileById(userId);
+  // res.status(200).json({ user });
+}
 //
-// export function updateMe(req: Req, res: Res) {
-//   const id = res.locals.user.id;
-//   const users = await userService.updateMyProfile(id);
-// }
+export async function updateUserProfile(req: Req<{}, UpdateUserDTO>, res: Res) {
+  const user = res.locals.user;
+  if (!user) throw new Unauthorized("Unauthorized access");
+  const userId = user.id;
+  const updatedInformation = req.body;
+  const updatedUser = await userService.updateUserProfile(
+    userId,
+    updatedInformation,
+  );
+  res.status(200).json({ user: updatedUser });
+}
 //
-// export function deleteMe(req: Req, res: Res) {
-//   const id = res.locals.user.id;
-//   const users = await userService.deleteMyProfile(id);
-// }
-//
-// export function getMyNotifications(req: Req, res: Res) {
-//   const id = res.locals.user.id;
-//   const users = await userService.deleteMyProfile(id);
-// }
-//
-// export function createNotification(req: Req, res: Res) {}
-//
-// export function readNotification(req: Req, res: Res) {
-//   await userService.markNotificationAsRead();
-// }
-// export function deleteNotification(req: Req, res: Res) {}
-//
-// export function getMySettings(req: Req, res: Res) {}
-//
-// export function updateMySettings(req: Req, res: Res) {}
-// export async function getMe(req: Request, res: Res) {
-//   res.json(res.locals.user);
-// }
-//
-// export async function updateMe(req: Req, res: Res) {}
-//
-// export async function deleteMe(req: Req, res: Res) {}
-//
-// export async function getUsersFriends(
-//   req: Req<{ id: string }>,
-//   res: Res,
-//   next: Next,
-// ) {
-//   if (!req.params.id || res.locals.user.id == req.params.id) {
-//     return next("route");
-//   }
-//   console.log("Balls");
-//   const friends = await userService.populateFriends(req.params.id);
-//   res.json(friends);
-// }
-// export async function getMyFriends(req: Req, res: Res) {
-//   const friends = await userService.populateFriends(res.locals.user.id);
-//   res.json(friends);
-// }
-//
-// export async function getUser(req: Req, res: Res) {}
-// export async function getMySettings(req: Req, res: Res) {}
-// export async function getMyNotifications(req: Req, res: Res) {}
-// export async function getMyNotificationById(req: Req, res: Res) {}
+export async function deleteUser(req: Req, res: Res) {
+  const user = res.locals.user;
+  if (!user) throw new Unauthorized("User not authorized");
+  const userId = user.id;
+  const wasDeleted = await userService.deleteUserAccount(userId);
+  res.status(204).json({ status: "ok" });
+}

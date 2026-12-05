@@ -9,10 +9,14 @@ import debugRouter from "./debug/debug.router.js";
 const registerRoutes = (app: Express) => {
   const router = express.Router();
 
-  router.use("/auth", authRouter);
   router.use("/users", userRouter);
-  router.use("/game", gameRouter);
+  router.use("/auth", authRouter);
+  router.use("/games", gameRouter);
   router.use("/conversations", conversationRouter);
+
+  router.get("/health", (req, res) => {
+    res.status(200).json({ health: "connect" });
+  });
   app.use("/api", router);
 };
 

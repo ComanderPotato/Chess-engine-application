@@ -10,12 +10,14 @@ import {
   MOVE_PROMOTION_FLAG,
   MoveFlag,
   PROMOTION_CAPTURE_FLAGS,
+  PROMOTION_FLAG_TO_NOTATION,
   PROMOTION_FLAGS,
 } from "../movegen/move/move.constants.js";
 import { Move } from "../movegen/move/move.types.js";
 import { isWhite } from "../piece/piece.chess.js";
 import { PIECE_TYPES } from "../piece/piece.constants.js";
 import { PieceColour } from "../piece/piece.types.js";
+import { coordToSquare } from "./coord.utils.js";
 
 export interface IMoveConstruct {
   board: Board;
@@ -179,3 +181,19 @@ export function encodeRookMove({
 }: IMoveConstruct): void {
   encodeStandardMove({ board, from, to, moves });
 }
+// export function decodeToSAN(move: Move): string {
+//   const flag = MoveChess.getFlag(move);
+//   if (isCastlingFlag(flag)) {
+//     return flag === MOVE_FLAGS.KingCastle ? "O-O" : "O-O-O";
+//   } else if (isPromotionFlag(flag)) {
+//     return `${MoveChess.getTo(move)}=${PROMOTION_FLAG_TO_NOTATION[flag]}`;
+//   }
+// }
+// export function encodeMove(moveStr: string): Move {
+//   try {
+//     const from = coordToSquare(moveStr.slice(0, 2));
+//     const to = coordToSquare(moveStr.slice(2, 4));
+//   } catch {
+//     throw new Error("Incorrect move format");
+//   }
+// }

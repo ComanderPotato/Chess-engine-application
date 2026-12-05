@@ -12,6 +12,7 @@ import {
   PieceNotation,
   PieceProperty,
 } from "./piece.types.js";
+import { MOVE_FLAGS, MoveFlag } from "../movegen/move/move.constants.js";
 
 export function pieceToNotation(piece: Piece): string {
   const pieceType = getType(piece);
@@ -40,4 +41,22 @@ export function isValidNotation(char: string): char is PieceNotation {
 //   const pieceType = piece & TYPE_MASK;
 //   const pieceLetter: string = PieceToSymbol[pieceType]!;
 //   return Piece.isWhite(piece) ? pieceLetter.toUpperCase() : pieceLetter;
+// }
+
+//
+// export function notationToPromotionFlag(promotion: string): MoveFlag {
+//   switch(promotion) {
+//     case 'k': {
+//       return MOVE_FLAGS.KnightPromotion
+//     }
+//     case 'b': {
+//       return MOVE_FLAGS.BishopPromotion
+//     }
+//     case 'r': {
+//       return MOVE_FLAGS.RookPromotion
+//     }
+//     case 'q': {
+//       return MOVE_FLAGS.QueenPromotion
+//     }
+//   }
 // }

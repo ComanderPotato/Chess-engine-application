@@ -1,15 +1,25 @@
 import * as userRepository from "./user.repository.js";
-import { BadRequest, Conflict } from "@/shared/errors/client.error.js";
-import { IUserCredentials } from "./user.types.js";
-import { ClientSession, Types } from "mongoose";
+import {
+  BadRequest,
+  Conflict,
+  NotFound,
+} from "@/shared/errors/client.error.js";
+import {
+  UserCredentialsDTO,
+  PublicUserEntity,
+  UpdateUserDTO,
+  UserEntity,
+} from "./user.types.js";
+import { ClientSession, isValidObjectId, Types } from "mongoose";
 import { Internal } from "@/shared/errors/server.error.js";
 import { MongoId } from "@/shared/types/data.types.js";
-import { UserEntity } from "@/shared/types/user.types.js";
+import { toPublicUserEntity, toUserEntity } from "./user.util.js";
+import * as gameService from "../games/game.service.js";
 
 export async function createUser(
-  credentials: IUserCredentials,
+  credentials: UserCredentialsDTO,
   session: ClientSession | null = null,
-) {
+): Promise<UserEntity> {
   const { username, email } = credentials;
   const [isUsernameTaken, isEmailTaken] = await checkCredentialAvailability(
     username,
@@ -24,24 +34,65 @@ export async function createUser(
   } else if (isEmailTaken) {
     throw new BadRequest("Email taken");
   }
-  return await userRepository.createUser(credentials, session);
+  return toUserEntity(await userRepository.createUser(credentials, session));
 }
 
-export async function getById(userId: string): Promise<UserEntity | null> {
-  return await userRepository.findById(userId);
+export async function getUsersPublicProfileById(
+  userId: string,
+): Promise<PublicUserEntity | null> {
+  const user = await userRepository.findById(userId);
+  if (!user) throw new NotFound(`User with id ${userId} not found`);
+
+  return toPublicUserEntity(user);
+}
+export async function getUsersPublicProfileByUsername(
+  username: string,
+): Promise<PublicUserEntity | null> {
+  const user = await userRepository.findByUsername(username);
+  if (!user) throw new NotFound(`User ${username} not found`);
+
+  const games = await gameService.getGamesByUserId(user._id);
+  console.log(games);
+
+  return toPublicUserEntity(user);
+}
+export async function getUserProfile(userId: MongoId): Promise<UserEntity> {
+  const user = await userRepository.findById(userId);
+  if (!user) throw new NotFound(`User with id ${userId} not found`);
+  return toUserEntity(user);
+}
+
+export async function updateUserProfile(
+  userId: MongoId,
+  updated: UpdateUserDTO,
+): Promise<UserEntity> {
+  const updatedUser = await userRepository.updateById(userId, updated);
+  if (!updatedUser) throw new Internal("Error updating user profile");
+  return toUserEntity(updatedUser);
+}
+
+export async function deleteUserAccount(userId: MongoId): Promise<boolean> {
+  const wasDeleted = await userRepository.deleteById(userId);
+  return wasDeleted;
 }
 
 export async function getByEmail(
   email: string,
   session: ClientSession | null = null,
 ): Promise<UserEntity | null> {
-  return await userRepository.findByEmail(email, session);
+  const user = await userRepository.findByEmail(email, session);
+  // if (!user) throw new NotFound(`User with email ${email} not found`);
+  return user ? toUserEntity(user) : null;
+  // return toUserEntity(user);
 }
 export async function getByUsername(
   username: string,
   session: ClientSession | null = null,
 ): Promise<UserEntity | null> {
-  return await userRepository.findByUsername(username, session);
+  const user = await userRepository.findByUsername(username, session);
+  // if (!user) throw new NotFound(`User with username ${username} not found`);
+  return user ? toUserEntity(user) : null;
+  // return toUserEntity(user);
 }
 export async function doesUsernameExist(
   username: string,
@@ -67,8 +118,6 @@ export async function checkCredentialAvailability(
 
 export async function populateFriends(id: string) {
   return await userRepository.findFriendsById(id);
-
-  // return await userRepository.findByIds(friendIds);
 }
 
 export async function sendFriendRequest(senderId: string, recipientId: string) {
@@ -113,7 +162,7 @@ export async function updateElo(
     elo: updatedElo,
   });
   if (!updatedUser) throw new Internal("Error updating elo");
-  return updatedUser;
+  return toUserEntity(updatedUser);
 }
 export async function updateProfilePicture(
   userId: MongoId,
@@ -123,5 +172,15 @@ export async function updateProfilePicture(
     profilePicture: updatedPictureUrl,
   });
   if (!updatedUser) throw new Internal("Error updating profile picture");
-  return updatedUser;
+  return toUserEntity(updatedUser);
+}
+export async function updateUsername(
+  userId: MongoId,
+  updatedUsername: string,
+): Promise<UserEntity> {
+  const updatedUser = await userRepository.updateById(userId, {
+    username: updatedUsername,
+  });
+  if (!updatedUser) throw new Internal("Error updating username");
+  return toUserEntity(updatedUser);
 }

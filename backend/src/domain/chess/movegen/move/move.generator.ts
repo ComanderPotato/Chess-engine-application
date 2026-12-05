@@ -378,15 +378,15 @@ function generateKingDangerSquares(board: Board): Bitboard {
 export function generatePseudoLegalMoves(
   board: Board,
   moveCache: MoveCache,
+  side: PieceColour = board.activeColour,
 ): Move[] {
   const moves: Move[] = [];
-  const activeColour = board.activeColour;
   const targetMask = OREQ(moveCache.pushMask, moveCache.captureMask);
   if (moveCache.numCheckers < 2) {
     generatePawnMoves(
       board,
-      board.getPawns(activeColour),
-      activeColour,
+      board.getPawns(side),
+      side,
       moveCache.pushMask,
       OREQ(moveCache.captureMask, moveCache.enPassantBoard),
       moveCache.pinnedPieces,
@@ -395,14 +395,14 @@ export function generatePseudoLegalMoves(
     );
     generateKnightMoves(
       board,
-      board.getKnights(activeColour),
+      board.getKnights(side),
       targetMask,
       moveCache.pinnedPieces,
       moves,
     );
     generateBishopMoves(
       board,
-      board.getBishops(activeColour),
+      board.getBishops(side),
       moveCache.occupancy,
       targetMask,
       moveCache.pinnedPieces,
@@ -411,7 +411,7 @@ export function generatePseudoLegalMoves(
     );
     generateRookMoves(
       board,
-      board.getRooks(activeColour),
+      board.getRooks(side),
       moveCache.occupancy,
       targetMask,
       moveCache.pinnedPieces,
@@ -420,7 +420,7 @@ export function generatePseudoLegalMoves(
     );
     generateQueenMoves(
       board,
-      board.getQueens(activeColour),
+      board.getQueens(side),
       moveCache.occupancy,
       targetMask,
       moveCache.pinnedPieces,
@@ -429,17 +429,12 @@ export function generatePseudoLegalMoves(
     );
     if (moveCache.numCheckers === 0) {
       moveCache.numCheckers === 0 &&
-        generateCastlingMoves(
-          board,
-          activeColour,
-          moveCache.opponentAttackMask,
-          moves,
-        );
+        generateCastlingMoves(board, side, moveCache.opponentAttackMask, moves);
     }
   }
   generateKingMoves(
     board,
-    board.getKing(activeColour),
+    board.getKing(side),
     AND(
       NOT(moveCache.activeOccupancy),
       AND(NOT(moveCache.opponentAttackMask), BOARD_MASK),
@@ -542,12 +537,12 @@ function canQueenSideCastle(
 // const moveCacheTimer = new Timer("Move cache timer");
 export function generateLegalMoves(
   board: Board,
-  activeColour: PieceColour = board.activeColour,
+  side: PieceColour = board.activeColour,
 ): Move[] {
   // const legalMoves: Move[] = [];
-  const moveCache = getMoveCache(board);
+  const moveCache = getMoveCache(board, side);
 
-  return generatePseudoLegalMoves(board, moveCache);
+  return generatePseudoLegalMoves(board, moveCache, side);
   // const pseudoLegalMoves = generatePseudoLegalMoves(board, moveCache);
   //
   // for (const move of pseudoLegalMoves) {

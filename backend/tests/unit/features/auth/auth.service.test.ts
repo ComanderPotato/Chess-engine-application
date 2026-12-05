@@ -16,7 +16,8 @@ describe("Auth service", () => {
   describe.only("Signing up", () => {
     describe.only("a user up with unique credentials", () => {
       it("returns the user, userSession, and token", async () => {
-        const response = await authService.handleSignup(validUserCredentials);
+        const response =
+          await authService.handleRegistration(validUserCredentials);
 
         const email = await generateValidUsername();
         console.log(email);
@@ -37,7 +38,8 @@ describe("Auth service", () => {
       });
 
       it("doesn't sign up a user with non-unique username and email", async () => {
-        const invalidResponse = authService.handleSignup(validUserCredentials);
+        const invalidResponse =
+          authService.handleRegistration(validUserCredentials);
 
         await expect(invalidResponse).rejects.toThrow(
           "Username and email taken",
@@ -45,7 +47,7 @@ describe("Auth service", () => {
         await expect(invalidResponse).rejects.toBeInstanceOf(BadRequest);
       });
       it("doesn't sign up a user with non-unique username", async () => {
-        const invalidResponse = authService.handleSignup({
+        const invalidResponse = authService.handleRegistration({
           ...validUserCredentials,
           email: "Dummyemail@test.com",
         });
@@ -54,7 +56,7 @@ describe("Auth service", () => {
         await expect(invalidResponse).rejects.toBeInstanceOf(BadRequest);
       });
       it("doesn't sign up a user with non-unique email", async () => {
-        const invalidResponse = authService.handleSignup({
+        const invalidResponse = authService.handleRegistration({
           ...validUserCredentials,
           username: "DummyUsername",
         });

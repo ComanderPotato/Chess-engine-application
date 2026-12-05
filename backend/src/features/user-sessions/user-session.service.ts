@@ -3,7 +3,7 @@ import * as userSessionRepository from "./user-session.repository.js";
 import { ClientSession } from "mongoose";
 import { Unauthorized } from "@/shared/errors/client.error.js";
 import { Internal } from "@/shared/errors/server.error.js";
-import { UserSessionEntity } from "@/shared/types/user-session.types.js";
+import { UserSessionEntity } from "./user-session.types.js";
 
 export async function getSessionByToken(
   token: string,

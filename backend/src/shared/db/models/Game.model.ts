@@ -1,57 +1,52 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model, Types, HydratedDocument } from "mongoose";
 import { IMove, MoveSchema } from "./Move.model.js";
+import { BoardSchema, IBoard } from "./Board.model.js";
+import { IPlayer, PlayerSchema } from "./Player.model.js";
 
+export type GameStatus = "active" | "inactive";
+export type GameResult = "white" | "black" | "draw" | null;
 export interface IGame {
-  whitePlayer: Types.ObjectId;
-  blackPlayer: Types.ObjectId;
+  players: {
+    white: IPlayer;
+    black: IPlayer;
+  };
+  status: GameStatus;
+  result?: GameResult;
   winner?: Types.ObjectId | null;
-
   moves: IMove[];
-
-  startingFEN: string;
-  currentBoard: string; // FEN
-
-  result?: "white" | "black" | "draw" | null;
-
+  board: IBoard;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export const GameSchema = new Schema<IGame>(
   {
-    whitePlayer: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+    players: {
+      white: {
+        type: PlayerSchema,
+      },
+      black: {
+        type: PlayerSchema,
+      },
     },
-
-    blackPlayer: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+    status: {
+      type: String,
+      enum: ["active", "inactive"],
+      default: "inactive",
     },
-
     winner: {
       type: Schema.Types.ObjectId,
       ref: "User",
       default: null,
     },
 
+    board: {
+      type: BoardSchema,
+    },
     moves: {
       type: [MoveSchema],
       default: [],
     },
-
-    startingFEN: {
-      type: String,
-      default: "startpos", // or full initial FEN string
-    },
-
-    currentBoard: {
-      type: String,
-      required: true,
-    },
-
     result: {
       type: String,
       enum: ["white", "black", "draw"],
@@ -62,3 +57,4 @@ export const GameSchema = new Schema<IGame>(
 );
 
 export const GameModel = model<IGame>("Game", GameSchema);
+export type GameDocument = HydratedDocument<IGame>;

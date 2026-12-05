@@ -50,6 +50,17 @@ export const PROMOTION_CAPTURE_FLAGS = [
   MOVE_FLAGS.QueenPromotionCapture,
 ] as const;
 
+export const PROMOTION_FLAG_TO_NOTATION = {
+  [MOVE_FLAGS.KnightPromotion]: "K",
+  [MOVE_FLAGS.BishopPromotion]: "B",
+  [MOVE_FLAGS.RookPromotion]: "R",
+  [MOVE_FLAGS.QueenPromotion]: "Q",
+  [MOVE_FLAGS.KnightPromotionCapture]: "K",
+  [MOVE_FLAGS.BishopPromotionCapture]: "B",
+  [MOVE_FLAGS.RookPromotionCapture]: "R",
+  [MOVE_FLAGS.QueenPromotionCapture]: "Q",
+};
+
 export type MoveFlag = (typeof MOVE_FLAGS)[keyof typeof MOVE_FLAGS];
 
 export const KING_SIDE_CASTLING_CHECK_MASK = bigintToBitboard(0b01110000n);

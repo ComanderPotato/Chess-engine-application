@@ -7,7 +7,7 @@ export const passwordSchema = z
   .regex(/[A-Z]/, "Must contain uppercase")
   .regex(/[0-9]/, "Must contain number");
 
-export const signupSchema = z.object({
+export const registerSchema = z.object({
   username: z.string().min(8),
   password: passwordSchema,
   email: z.email(),
