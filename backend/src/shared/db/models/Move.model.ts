@@ -1,10 +1,14 @@
+import { Square } from "@/domain/chess/board/types.chess.js";
+import { MoveFlag } from "@/domain/chess/movegen/move/move.constants.js";
 import { Schema } from "mongoose";
 
 export interface IMove {
   ply: number;
-  from: number;
-  to: number;
-  flag: number;
+  from: Square;
+  to: Square;
+  flag: MoveFlag;
+
+  elapsedTime: number;
   playedAt: Date;
 
   // san?: string; // optional algebraic notation
@@ -17,6 +21,7 @@ export const MoveSchema = new Schema<IMove>(
     from: { type: Number, required: true },
     to: { type: Number, required: true },
     flag: { type: Number, required: true },
+    elapsedTime: { type: Number, required: true },
     playedAt: { type: Date, default: Date.now },
     // san: { type: String },
     // fenAfter: { type: String, required: true },

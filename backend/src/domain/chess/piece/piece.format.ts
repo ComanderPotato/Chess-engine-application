@@ -1,47 +1,38 @@
-import { getType, isWhite } from "./piece.chess.js";
-import { PIECE_TYPES, PieceToNotation } from "./piece.constants.js";
+import { getColour, getType, isWhite, normaliseColour } from "./piece.chess.js";
+import { PIECE_TYPES } from "./piece.constants.js";
 import { Piece } from "./piece.types.js";
 
+export type PieceColourStr = "white" | "black";
+export type PieceTypeStr =
+  "" | "pawn" | "knight" | "bishop" | "rook" | "queen" | "king";
+
+export const COLOUR_STR_MAP = ["white", "black"] as const;
 export function pieceToString(piece: Piece): string {
   const pieceType = getType(piece);
-  const pieceLetter: string = PieceToNotation[pieceType]!;
-  const colour = isWhite(piece) ? "White" : "Black";
-  switch (pieceLetter) {
-    case "p":
-      return `${colour} Pawn`;
-    case "k":
-      return `${colour} King`;
-    case "n":
-      return `${colour} Knight`;
-    case "q":
-      return `${colour} Queen`;
-    case "r":
-      return `${colour} Rook`;
-    case "b":
-      return `${colour} Bishop`;
-  }
-  return "";
+  const pieceColour = getColour(piece);
+  return pieceType === PIECE_TYPES.Empty
+    ? ""
+    : `${pieceColourToString(pieceColour)} ${pieceTypeToString(pieceType)}`;
 }
 
-export function pieceTypeToString(piece: Piece): string {
+export function pieceTypeToString(piece: Piece): PieceTypeStr {
   const pieceType = getType(piece);
-  // const pieceLetter: string = PieceToNotation[pieceType]!;
   switch (pieceType) {
     case PIECE_TYPES.Pawn:
-      return `Pawn`;
+      return `pawn`;
     case PIECE_TYPES.King:
-      return `King`;
+      return `king`;
     case PIECE_TYPES.Knight:
-      return `Knight`;
+      return `knight`;
     case PIECE_TYPES.Queen:
-      return `Queen`;
+      return `queen`;
     case PIECE_TYPES.Rook:
-      return `Rook`;
+      return `rook`;
     case PIECE_TYPES.Bishop:
-      return `Bishop`;
+      return `bishop`;
   }
   return "";
 }
-export function pieceColourToString(piece: Piece): string {
-  return isWhite(piece) ? "White" : "Black";
+export function pieceColourToString(piece: Piece): PieceColourStr {
+  return COLOUR_STR_MAP[normaliseColour(getColour(piece))]!;
 }

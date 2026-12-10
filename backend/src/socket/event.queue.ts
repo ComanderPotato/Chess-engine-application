@@ -43,8 +43,8 @@ export async function foundGame(
     gameLength: 10,
   });
 
-  server.to(whitePlayer.socketId).emit("found-game", newGame._id);
-  server.to(blackPlayer.socketId).emit("found-game", newGame._id);
+  server.to(whitePlayer.socketId).emit("found-game", newGame.id);
+  server.to(blackPlayer.socketId).emit("found-game", newGame.id);
 }
 
 export async function leaveQueue(socket: Socket): Promise<void> {

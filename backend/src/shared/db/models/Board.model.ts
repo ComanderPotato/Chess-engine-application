@@ -1,19 +1,16 @@
+import { FENS } from "@/domain/chess/fen/fen.constants.js";
 import { Schema } from "mongoose";
 
-export type ActiveColour = "white" | "black";
 export interface IBoard {
   fen: string;
-  activeColour: ActiveColour;
   halfMoveClock: number;
   fullMoveClock: number;
-  castlingRights: string;
 }
 export const BoardSchema = new Schema<IBoard>(
   {
-    fen: { type: String, required: true },
-    activeColour: { type: String, enum: ["white", "black"], required: true },
-    halfMoveClock: { type: Number, required: true },
-    fullMoveClock: { type: Number, required: true },
+    fen: { type: String, default: FENS.START },
+    halfMoveClock: { type: Number, default: 0 },
+    fullMoveClock: { type: Number, default: 1 },
   },
   { _id: false },
 );

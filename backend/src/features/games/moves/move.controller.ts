@@ -3,14 +3,14 @@ import {
   PIECE_COLOURS,
 } from "@/domain/chess/piece/piece.constants.js";
 import { Next, Req, Res } from "@/shared/types/express.types.js";
-import { MoveInputDTO, MovesRequest } from "./move.types.js";
+import { MoveInputDTO } from "./move.types.js";
 import { GameParams } from "../game.types.js";
 import * as moveService from "./move.service.js";
 
-export async function getMovesForActive(req: Req<GameParams>, res: Res) {
+export async function getLegalMoves(req: Req<GameParams>, res: Res) {
   const { gameId } = req.params;
-  const moves = await moveService.queryMovesOnStateChange(gameId);
-  res.status(200).json(moves);
+  const moves = await moveService.queryLegalMoves(gameId);
+  res.status(200).json({ moves });
 }
 
 export async function makeMoveOnBoard(
@@ -20,7 +20,6 @@ export async function makeMoveOnBoard(
   const { gameId } = req.params;
   const moveInput = req.body;
 
-  // const updatedGame = await moveService.makeMoveOnBoard(gameId, moveInput);
-  //
-  // res.json({ updatedGame });
+  const updatedGame = await moveService.applyMove(gameId, moveInput);
+  res.json({ updatedGame });
 }

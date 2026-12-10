@@ -1,10 +1,15 @@
 import { ClientSession } from "mongoose";
-import { CreateGameDTO, GamePlayersDTO, UpdateGameDTO } from "./game.types.js";
+import {
+  CreateGameDTO,
+  UpdateGameDTO,
+  UpdateGameStateDTO,
+} from "./game.types.js";
 import { GameDocument, GameModel } from "models/Game.model.js";
 import { Internal } from "@/shared/errors/server.error.js";
 import { MongoId } from "@/shared/types/data.types.js";
 import { IMove } from "models/Move.model.js";
 import { FENS } from "@/domain/chess/fen/fen.constants.js";
+import { IGamePlayers } from "models/Player.model.js";
 
 export async function createGame(
   createGameDTO: CreateGameDTO,
@@ -13,18 +18,12 @@ export async function createGame(
     players: {
       white: {
         user: createGameDTO.whiteId,
-        timeRemaining: createGameDTO.gameLength,
+        timeRemainingMs: createGameDTO.gameLength,
       },
       black: {
         user: createGameDTO.blackId,
-        timeRemaining: createGameDTO.gameLength,
+        timeRemainingMs: createGameDTO.gameLength,
       },
-    },
-    board: {
-      fen: FENS.START,
-      activeColour: "white",
-      halfMoveClock: 0,
-      fullMoveClock: 1,
     },
   });
 
@@ -32,6 +31,9 @@ export async function createGame(
 }
 
 // READ
+export async function findAllGames(): Promise<GameDocument[]> {
+  return await GameModel.find({});
+}
 export async function findGameById(
   gameId: MongoId,
 ): Promise<GameDocument | null> {
@@ -59,6 +61,24 @@ export async function updateById(
   });
 }
 
+export async function updateGameStateById(
+  gameId: MongoId,
+  updatedGameState: UpdateGameStateDTO,
+): Promise<GameDocument | null> {
+  const { move, boardState, players, lastMoveAt } = updatedGameState;
+  return GameModel.findByIdAndUpdate(
+    gameId,
+    {
+      $push: { moves: move },
+      $set: {
+        boardState,
+        players,
+        lastMoveAt: new Date(),
+      },
+    },
+    { new: true },
+  );
+}
 export async function updateMovesById(
   gameId: MongoId,
   move: IMove,

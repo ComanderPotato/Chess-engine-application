@@ -4,7 +4,7 @@ import { requireAuth } from "@/shared/middleware/require-auth.middleware.js";
 
 const router = express.Router({ mergeParams: true });
 
-router.get("/", moveController.getMovesForActive);
+router.get("/", moveController.getLegalMoves);
 
 router.post("/make", moveController.makeMoveOnBoard);
 

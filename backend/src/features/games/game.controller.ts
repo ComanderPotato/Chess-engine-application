@@ -6,9 +6,10 @@ import mongoose from "mongoose";
 import { Board } from "@/domain/chess/board/board.chess.js";
 import { GameParams } from "./game.types.js";
 import { BadRequest, NotFound } from "@/shared/errors/client.error.js";
+import { toGameResponse } from "./game.util.js";
 
 export async function getGames(req: Req, res: Res) {
-  const games = await gameService.getGamesByUserId(res.locals.user.id);
+  const games = await gameService.getAllGames();
   res.status(200).json({ games });
 }
 
@@ -22,7 +23,7 @@ export async function startGame(
     player2Id: black,
     gameLength: 10,
   });
-  res.status(200).json({ game });
+  res.status(200).json({ gameId: game.id, playerIds: [white, black] });
 }
 
 // Gets the game with the associated ID
@@ -30,7 +31,8 @@ export async function getGame(req: Req<GameParams>, res: Res) {
   const gameId = req.params.gameId;
   if (!gameId) throw new BadRequest("Incorrect path");
   const game = await gameService.getGameById(gameId);
-  res.status(200).json({ game });
+  const response = toGameResponse(game);
+  res.status(200).json({ game: response });
 }
 
 // Update the game with the associated ID
@@ -44,9 +46,9 @@ export async function getNewGame(req: Req, res: Res) {
 
 export async function watchGame(req: Req<GameParams>, res: Res) {}
 
-export async function getGamesBoardState(req: Req<GameParams>, res: Res) {
-  const boardState = await gameService.getGamesBoardState(req.params.gameId);
-  res.status(200).json({ state: boardState });
+export async function getBoardOccupancy(req: Req<GameParams>, res: Res) {
+  const occupancy = await gameService.fetchBoardOccupancy(req.params.gameId);
+  res.status(200).json({ occupancy });
 }
 
 export async function removeGame(req: Req, res: Res) {}

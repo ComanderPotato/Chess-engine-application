@@ -1,20 +1,36 @@
 import { Schema, model, Types, HydratedDocument } from "mongoose";
 import { IMove, MoveSchema } from "./Move.model.js";
-import { BoardSchema, IBoard } from "./Board.model.js";
-import { IPlayer, PlayerSchema } from "./Player.model.js";
+import { IGamePlayers, PlayerSchema } from "./Player.model.js";
+import { FENS } from "@/domain/chess/fen/fen.constants.js";
 
 export type GameStatus = "active" | "inactive";
-export type GameResult = "white" | "black" | "draw" | null;
+
+export interface IGameResult {
+  winner: Types.ObjectId | null;
+  reason: "checkmate" | "resignation" | "draw" | "timeout" | null;
+}
+
+export const GameResultSchema = new Schema<IGameResult>(
+  {
+    winner: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    reason: { type: String, default: null },
+  },
+  { _id: false },
+);
+
 export interface IGame {
-  players: {
-    white: IPlayer;
-    black: IPlayer;
-  };
+  players: IGamePlayers;
+  gameLengthMs: number;
+
   status: GameStatus;
-  result?: GameResult;
-  winner?: Types.ObjectId | null;
+
+  result: IGameResult;
+
+  boardState: string;
+
   moves: IMove[];
-  board: IBoard;
+  lastMoveAt: Date | null;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,32 +40,41 @@ export const GameSchema = new Schema<IGame>(
     players: {
       white: {
         type: PlayerSchema,
+        required: true,
       },
       black: {
         type: PlayerSchema,
+        required: true,
       },
     },
     status: {
       type: String,
       enum: ["active", "inactive"],
-      default: "inactive",
+      default: "active",
     },
-    winner: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      default: null,
+    result: {
+      type: GameResultSchema,
+      default: () => ({}),
     },
 
-    board: {
-      type: BoardSchema,
+    boardState: {
+      type: String,
+      default: FENS.START,
     },
+    // board: {
+    //   type: BoardSchema,
+    //   default: () => ({}),
+    // },
     moves: {
       type: [MoveSchema],
       default: [],
     },
-    result: {
-      type: String,
-      enum: ["white", "black", "draw"],
+    gameLengthMs: {
+      type: Number,
+      default: 0,
+    },
+    lastMoveAt: {
+      type: Date,
       default: null,
     },
   },

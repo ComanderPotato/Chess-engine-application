@@ -1,9 +1,14 @@
 import { Schema, Types } from "mongoose";
 import { IMessage, MessageSchema } from "./Message.model.js";
+
+export interface IGamePlayers {
+  white: IPlayer;
+  black: IPlayer;
+}
 export interface IPlayer {
   user: Types.ObjectId;
   messages: IMessage[];
-  timeRemaining: number;
+  timeRemainingMs: number;
 }
 export const PlayerSchema = new Schema<IPlayer>(
   {
@@ -12,7 +17,7 @@ export const PlayerSchema = new Schema<IPlayer>(
       type: [MessageSchema],
       default: [],
     },
-    timeRemaining: {
+    timeRemainingMs: {
       type: Number,
       required: true,
     },

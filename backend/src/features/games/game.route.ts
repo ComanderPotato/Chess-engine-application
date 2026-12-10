@@ -20,7 +20,7 @@ router.patch("/:gameId", gameController.updateGameState);
 router.delete("/:gameId", gameController.removeGame);
 
 // Updates the board state with the associated ID
-router.get("/:gameId/board-state", gameController.getGamesBoardState);
+router.get("/:gameId/occupancy", gameController.getBoardOccupancy);
 
 // Pulls a currently live game (Joins the socket room)
 router.get("/:gameId/watch", gameController.watchGame);

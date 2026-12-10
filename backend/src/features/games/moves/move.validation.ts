@@ -14,25 +14,7 @@ import { Move } from "@/domain/chess/movegen/move/move.types.js";
 import { coordToSquare } from "@/domain/chess/utils/coord.utils.js";
 import { create } from "@/features/user-sessions/user-session.repository.js";
 import { MoveInputDTO } from "./move.types.js";
-
-function getPromotion(flag: MoveFlag): string | undefined {
-  switch (flag) {
-    case MOVE_FLAGS.KnightPromotion:
-    case MOVE_FLAGS.KnightPromotionCapture:
-      return "k";
-    case MOVE_FLAGS.BishopPromotion:
-    case MOVE_FLAGS.BishopPromotionCapture:
-      return "b";
-    case MOVE_FLAGS.RookPromotion:
-    case MOVE_FLAGS.RookPromotionCapture:
-      return "r";
-    case MOVE_FLAGS.QueenPromotion:
-    case MOVE_FLAGS.QueenPromotionCapture:
-      return "q";
-    default:
-      return undefined;
-  }
-}
+import { getPromotionNotation } from "@/domain/chess/utils/move.utils.js";
 
 export function validateMoveRequest(
   board: Board,
@@ -45,7 +27,7 @@ export function validateMoveRequest(
     if (
       getFrom(move) === fromSquare &&
       getTo(move) === toSquare &&
-      getPromotion(getFlag(move)) === moveInput.promotion
+      getPromotionNotation(getFlag(move)) === moveInput.promotion
     ) {
       return move;
     }

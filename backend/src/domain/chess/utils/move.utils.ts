@@ -26,6 +26,7 @@ export interface IMoveConstruct {
   moves: Move[];
 }
 
+export type PromotionNotation = "k" | "b" | "r" | "q";
 // TODO: Move to square.utils
 
 export function isEnpassantMove(move: Move): boolean {
@@ -180,6 +181,26 @@ export function encodeRookMove({
   moves,
 }: IMoveConstruct): void {
   encodeStandardMove({ board, from, to, moves });
+}
+export function getPromotionNotation(
+  flag: MoveFlag,
+): PromotionNotation | undefined {
+  switch (flag) {
+    case MOVE_FLAGS.KnightPromotion:
+    case MOVE_FLAGS.KnightPromotionCapture:
+      return "k";
+    case MOVE_FLAGS.BishopPromotion:
+    case MOVE_FLAGS.BishopPromotionCapture:
+      return "b";
+    case MOVE_FLAGS.RookPromotion:
+    case MOVE_FLAGS.RookPromotionCapture:
+      return "r";
+    case MOVE_FLAGS.QueenPromotion:
+    case MOVE_FLAGS.QueenPromotionCapture:
+      return "q";
+    default:
+      return undefined;
+  }
 }
 // export function decodeToSAN(move: Move): string {
 //   const flag = MoveChess.getFlag(move);

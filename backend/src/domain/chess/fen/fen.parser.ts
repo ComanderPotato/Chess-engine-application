@@ -150,6 +150,10 @@ export function parsePiecePlacement(value?: string): ParsedPiecePlacement {
     throwInvalidFen("incorrect amount of ranks");
   return { bitboards, squares };
 }
+export function parseActiveColourFromFen(fen: string): PieceColour {
+  const activeColour = fen.split(" ")[1];
+  return parseActiveColour(activeColour);
+}
 export function parseActiveColour(value?: string): PieceColour {
   if (!value) {
     throwInvalidFen("missing active colour");
@@ -160,6 +164,11 @@ export function parseActiveColour(value?: string): PieceColour {
   return value === "w"
     ? PieceColourConstants.White
     : PieceColourConstants.Black;
+}
+
+export function parseCastlingRightsFromFen(fen: string): number {
+  const castlingRights = fen.split(" ")[2];
+  return parseCastlingRights(castlingRights);
 }
 export function parseCastlingRights(value?: string): number {
   if (!value) {
@@ -183,6 +192,10 @@ export function parseCastlingRights(value?: string): number {
 
   return castlingRights;
 }
+export function parseEnPassantFromFen(fen: string): Square | null {
+  const enPassant = fen.split(" ")[3];
+  return parseEnPassant(enPassant);
+}
 export function parseEnPassant(value?: string): Square | null {
   try {
     if (!value) {
@@ -195,6 +208,10 @@ export function parseEnPassant(value?: string): Square | null {
   }
   return null;
 }
+export function parseHalfMoveClockFromFen(fen: string): number {
+  const halfMoveClock = fen.split(" ")[4];
+  return parseHalfMoveClock(halfMoveClock);
+}
 export function parseHalfMoveClock(value?: string): number {
   if (!value) {
     throwInvalidFen("missing half move clock");
@@ -204,6 +221,10 @@ export function parseHalfMoveClock(value?: string): number {
   }
 
   return Number(value);
+}
+export function parseFullMoveClockFromFen(fen: string): number {
+  const halfMoveClock = fen.split(" ")[5];
+  return parseFullMoveClock(halfMoveClock);
 }
 export function parseFullMoveClock(value?: string): number {
   if (!value) {
