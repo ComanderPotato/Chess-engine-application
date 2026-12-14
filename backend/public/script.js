@@ -1,8 +1,9 @@
 import { Board } from "../dist/domain/chess/board/board.chess.js";
 // import { Piece } from "../dist/domain/chess/board/piece.chess.js";
 import { Visualiser } from "../dist/domain/chess/debug/visualiser.chess.js";
+import { FENS } from "../dist/domain/chess/fen/fen.constants.js";
 //
-const board = new Board();
+const board = new Board(FENS.KIWIPETE);
 const visualiser = new Visualiser(board);
 console.log(visualiser);
 console.log("Hello");

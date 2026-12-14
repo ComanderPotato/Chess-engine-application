@@ -32,7 +32,6 @@ export async function queryLegalMoves(
       to,
     });
   }
-  console.log(moves);
   // const moves: MoveResponseDTO[] = generateLegalMoves(board).map((move) => {
   //   return {
   //     from: squareToCoord(getFrom(move)),

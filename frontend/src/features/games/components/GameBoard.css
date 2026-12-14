@@ -1,0 +1,17 @@
+.board {
+  height: 800px;
+  background-image: url("../assets/board.png");
+  background-image: url("../../../assets/board.png");
+  width: 800px;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  position: relative;
+  direction: ltr;
+  display: grid;
+  grid-column: board;
+  grid-column-start: board;
+  grid-column-end: board;
+}
+.flipped {
+  /* transform: scaleY(-100%); */
+}

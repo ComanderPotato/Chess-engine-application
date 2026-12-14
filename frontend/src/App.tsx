@@ -1,89 +1,39 @@
 import { useEffect, useState } from "react";
-import "./App.css";
-import { Button } from "./components/Button";
+import GameBoard from "./features/games/components/GameBoard";
 
-interface UserInput {
-  username: string;
-  password: string;
-  email: string;
-  rememberMe: boolean;
-}
-interface User {
-  username: string;
-  passwordHash: string;
-  email: string;
-}
-function App() {
-  const [userInput, setUserInput] = useState<UserInput>({
-    username: "",
-    password: "",
-    email: "",
-    rememberMe: false,
-  });
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const response = await fetch("/api/users/me");
-      const data = await response.json();
-      setUser(data);
-    };
-    fetchUser();
-  }, []);
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify(userInput),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    const data = await response.json();
-    setUser(data);
-    console.log("render", user);
-  }
+// export default function App() {
+//   const [occupancy, setOccupancy] = useState({});
+//   useEffect(() => {
+//     const fetchData = async () => {
+//       try {
+//         const response = await fetch(
+//           "/api/games/6b1958c5a31a7f0fe087df98/occupancy",
+//           {
+//             method: "GET",
+//             headers: {
+//               "Content-Type": "application/json",
+//             },
+//           },
+//         );
+//         const data = await response.json();
+//         setOccupancy(data);
+//       } finally {
+//         console.log("balls");
+//       }
+//     };
+//     fetchData();
+//   }, []);
+//   return (
+//     <>
+//       <h1>Hello</h1>
+//       <p>{JSON.stringify(occupancy)}</p>
+//     </>
+//   );
+// }
+export default function App() {
   return (
     <>
-      <h1>Welcome</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          value={userInput.username}
-          onChange={(e) =>
-            setUserInput({ ...userInput, username: e.target.value })
-          }
-        />
-        <input
-          type="text"
-          value={userInput.password}
-          onChange={(e) =>
-            setUserInput({ ...userInput, password: e.target.value })
-          }
-        />
-        <input
-          type="text"
-          value={userInput.email}
-          onChange={(e) =>
-            setUserInput({ ...userInput, email: e.target.value })
-          }
-        />
-        <input
-          type="checkbox"
-          checked={userInput.rememberMe}
-          onChange={() =>
-            setUserInput({ ...userInput, rememberMe: !userInput.rememberMe })
-          }
-        />
-        <button>submit</button>
-      </form>
-      <h1>{user && user.username}</h1>
-      <h1>{user && user.passwordHash}</h1>
-      <h1>{user && user.email}</h1>
-      <Button value="fart"></Button>
+      <GameBoard />
     </>
   );
 }
-
-export default App;

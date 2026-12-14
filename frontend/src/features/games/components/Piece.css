@@ -1,0 +1,71 @@
+.piece {
+  position: absolute;
+  /* background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bn.png"); */
+  background-size: 100%;
+  height: 12.5%;
+  width: 12.5%;
+  /* transform: translate(100%, 700%); */
+}
+.flipped {
+  /* transform: scaleX(100%); */
+}
+.board .white-king,
+.board .promotion-piece.wk,
+.board .vfx .element.wk {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wk.png");
+}
+.board .white-queen,
+.board .promotion-piece.wq,
+.board .vfx .element.wq {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wq.png");
+}
+.board .white-rook,
+.board .promotion-piece.wr,
+.board .vfx .element.wr {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wr.png");
+}
+.board .white-bishop,
+.board .promotion-piece.wb,
+.board .vfx .element.wb {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wb.png");
+}
+.board .white-knight,
+.board .promotion-piece.wn,
+.board .vfx .element.wn {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wn.png");
+}
+.board .white-pawn,
+.board .promotion-piece.wp,
+.board .vfx .element.wp {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/wp.png");
+}
+.board .black-king,
+.board .promotion-piece.bk,
+.board .vfx .element.bk {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bk.png");
+}
+.board .black-queen,
+.board .promotion-piece.bq,
+.board .vfx .element.bq {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bq.png");
+}
+.board .black-rook,
+.board .promotion-piece.br,
+.board .vfx .element.br {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/br.png");
+}
+.board .black-bishop,
+.board .promotion-piece.bb,
+.board .vfx .element.bb {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bb.png");
+}
+.board .black-knight,
+.board .promotion-piece.bn,
+.board .vfx .element.bn {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bn.png");
+}
+.board .black-pawn,
+.board .promotion-piece.bp,
+.board .vfx .element.bp {
+  background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bp.png");
+}

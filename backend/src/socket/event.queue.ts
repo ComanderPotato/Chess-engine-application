@@ -7,12 +7,12 @@ import { b } from "node_modules/vitest/dist/chunks/suite.d.udJtyAgw.js";
 let queue: string[] = [];
 let matchmakingQueue = new Set<string>();
 
-let matchmaking = new Map<string, mongoose.Types.ObjectId>();
+let matchmaking = new Map<string, string>();
 
 export async function queueForGame(
   server: Server,
   socket: Socket,
-  userId: mongoose.Types.ObjectId,
+  userId: string,
 ): Promise<void> {
   if (matchmaking.has(socket.id)) {
     matchmaking.delete(socket.id);
@@ -27,7 +27,7 @@ export async function queueForGame(
 export async function foundGame(
   server: Server,
   socket: Socket,
-  userId: mongoose.Types.ObjectId,
+  userId: string,
 ): Promise<void> {
   const whitePlayer = { socketId: socket.id, userId };
   const opponentSocketId = matchmaking.keys().next().value!;

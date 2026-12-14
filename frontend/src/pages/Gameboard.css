@@ -1,0 +1,8 @@
+.board {
+  height: 500px;
+  background-image: url("../assets/board.png");
+  position: relative;
+  /* display: grid; */
+  /* grid-template-columns: repeat(8, 1fr); */
+  /* grid-template-rows: repeat(8, 1fr); */
+}

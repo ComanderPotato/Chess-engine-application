@@ -1,6 +1,6 @@
 import { SQUARE_TO_BB } from "../board/board.constants.js";
 import { Bitboard, ReadonlyBitboards, Square } from "../board/types.chess.js";
-import { isWhite } from "../piece/piece.chess.js";
+import { getColour, isWhite } from "../piece/piece.chess.js";
 import { PIECE_COLOURS } from "../piece/piece.constants.js";
 import { Piece, PieceColour, PieceType } from "../piece/piece.types.js";
 import * as BitUtils from "../utils/bit.utils.js";
@@ -42,10 +42,12 @@ export class Bitboards {
       this._bitboards[idx]!,
       OR(squareToBB(from), squareToBB(to)),
     );
+    if (isWhite(piece)) this.setWhiteOccupancy();
   }
   public setPieceBit(piece: Piece, square: Square): void {
     const idx = pieceToIndex(piece);
     this._bitboards[idx]! = BitUtils.setBit(this._bitboards[idx]!, square);
+    if (isWhite(piece)) this.setWhiteOccupancy();
   }
   public clearBit(square: Square): void {
     const idx = this.findOccupiedBitboardIndex(square);
@@ -54,6 +56,7 @@ export class Bitboards {
   public clearPieceBit(piece: Piece, square: Square): void {
     const idx = pieceToIndex(piece);
     this._bitboards[idx]! = BitUtils.clearBit(this._bitboards[idx]!, square);
+    if (isWhite(piece)) this.setWhiteOccupancy();
   }
   public findOccupiedBitboardIndex(square: Square): number {
     let [start, end] = BitUtils.isBitSet(this.whiteOccupancy, square)
@@ -89,7 +92,27 @@ export class Bitboards {
     return OR(this.whiteOccupancy, this.blackOccupancy);
   }
   get whiteOccupancy(): Bitboard {
+    // return this._whiteOccupancy;
     return OR(
+      OR(
+        OR(
+          OR(
+            OR(
+              this._bitboards[BitboardKey.WhitePawn]!,
+              this._bitboards[BitboardKey.WhiteKnight]!,
+            ),
+            this._bitboards[BitboardKey.WhiteBishop]!,
+          ),
+          this._bitboards[BitboardKey.WhiteRook]!,
+        ),
+        this._bitboards[BitboardKey.WhiteQueen]!,
+      ),
+      this._bitboards[BitboardKey.WhiteKing]!,
+    );
+  }
+  private _whiteOccupancy: Bitboard = [0, 0];
+  private setWhiteOccupancy(): void {
+    this._whiteOccupancy = OR(
       OR(
         OR(
           OR(
