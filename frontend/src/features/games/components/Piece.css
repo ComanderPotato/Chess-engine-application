@@ -4,7 +4,11 @@
   background-size: 100%;
   height: 12.5%;
   width: 12.5%;
+  cursor: grab;
   /* transform: translate(100%, 700%); */
+}
+.dragged {
+  cursor: grabbing;
 }
 .flipped {
   /* transform: scaleX(100%); */

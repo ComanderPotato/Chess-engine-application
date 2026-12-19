@@ -1,7 +1,6 @@
 import { Server } from "socket.io";
 import { server } from "../server.js";
 import { leaveQueue, queueForGame } from "./event.queue.js";
-import { Socket } from "node_modules/socket.io/dist/socket.js";
 
 export const io = new Server(server, {
   cors: {

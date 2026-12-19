@@ -10,6 +10,7 @@ export interface OccupancyList {
 export interface Move {
   from: string;
   to: string;
+  promotion?: string;
 }
 
 export interface MoveList {

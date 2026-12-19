@@ -13,5 +13,11 @@
   "type": "commonjs",
   "devDependencies": {
     "concurrently": "^10.0.3"
-  }
+  },
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ]
 }

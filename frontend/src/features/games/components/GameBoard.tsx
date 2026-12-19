@@ -1,87 +1,86 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState } from "react";
 import "./GameBoard.css";
 import Piece from "./Piece";
 import HintSquare from "./HintSquare";
-import { coordToSquare, squareToCoord } from "../utils/coord.util";
-import React from "react";
 import { useGameState } from "../hooks/useGameState.hook";
 import type { Move } from "../types/game.types";
+import { useGameMoves } from "../hooks/useGameMoves.hook";
+import PromotionModal from "./PromotionModal";
+// import { sharedTest } from "@chess/shared";
+import { useDragPiece } from "../hooks/useDragPiece.hook";
 
-interface ActiveElement {
-  isActive: boolean;
-  isDragging: boolean;
-  startX: number;
-  startY: number;
-  currentX: number;
-  currentY: number;
-}
+// interface MoveState {
+//     from: string | null;
+//     to: string | null;
+// }
 export function usePiece() {
-  const [activeSquare, setActiveSquare] = useState<string | null>(null);
+  const [from, setFrom] = useState<string | null>(null);
   const [activeMoves, setActiveMoves] = useState<Move[] | null>(null);
 
   return {
-    activeSquare,
-    setActiveSquare,
+    from,
+    setFrom,
     activeMoves,
     setActiveMoves,
   };
 }
 
 export default function GameBoard({ gameId }: { gameId: string }) {
-  gameId = "6b1896c15d22015b9da7f2f3";
+  const [promotionModalOpen, setPromotionModalOpen] = useState(false);
+  const { moves, occupancy, refreshGameState } = useGameState(gameId);
+  const {
+    activeMove,
+    setFrom,
+    setDestination,
+    setPromotion,
+    activeMoves,
+    setActiveMoves,
+  } = useGameMoves(gameId, setPromotionModalOpen, refreshGameState);
+  const { activePiece, setActivePiece } = useDragPiece();
 
-  const { moves, occupancy } = useGameState(gameId);
-  const { activeSquare, setActiveSquare, activeMoves, setActiveMoves } =
-    usePiece();
-
-  const boardSquares = useMemo(() => {
-    return Array.from({ length: 64 }, (_, square) => {
-      const coord = squareToCoord(square);
-      const squareOccupancy = occupancy?.occupancy[coord];
-      const squareMoves = moves?.moves[coord] ?? null;
-      const isHidden = activeMoves
-        ? !activeMoves.some((m) => m.to === coord)
-        : true;
-      return (
-        <React.Fragment key={coord}>
-          {squareOccupancy && (
-            <Piece
-              type={squareOccupancy.piece}
-              colour={squareOccupancy.colour}
-              position={coord}
-              moves={squareMoves}
-              setActiveSquare={setActiveSquare}
-              setActiveMoves={setActiveMoves}
-            />
-          )}
-
-          <HintSquare isHidden={isHidden} position={coord} />
-        </React.Fragment>
-      );
-    });
-  }, [occupancy, moves, activeMoves]);
   return (
     <>
-      <div className="board flipped">{boardSquares ?? <h1>Balls</h1>}</div>
-      {activeSquare}
-      {activeMoves &&
-        activeMoves.map((m) => (
-          <h1 key={m.to}>
-            {m.from}
-            {m.to}
-          </h1>
-        ))}
+      <div className="board flipped">
+        {occupancy &&
+          moves &&
+          Object.keys(occupancy.occupancy).map((coord) => {
+            const squareOccupancy = occupancy.occupancy[coord]!;
+            const pieceMoves = moves.moves[coord] ?? null;
+            return (
+              <Piece
+                key={`occupied-${coord}`}
+                type={squareOccupancy.piece}
+                colour={squareOccupancy.colour}
+                position={coord}
+                moves={pieceMoves}
+                setFrom={setFrom}
+                setActiveMoves={setActiveMoves}
+                setActivePiece={setActivePiece}
+              />
+            );
+          })}
+        {activeMoves &&
+          activeMoves.map((move) => (
+            <HintSquare
+              isHidden={false}
+              setDestination={setDestination}
+              square={move.to!}
+              isPromotion={move.isPromotion!}
+              key={`hint-${move.to!}`}
+            />
+          ))}
+        {promotionModalOpen && (
+          <PromotionModal
+            position={activeMove!.to!}
+            side="white"
+            setPromotion={setPromotion}
+          />
+        )}
+        {/*     <PromotionModal position={"h8"} side={"white"} />
+        {activeMove && activeMove.to && activeMove.promotion && (
+          <PromotionModal position={activeMove.to} side={"white"} />
+        )}*/}
+      </div>
     </>
   );
 }
-
-// {Object.entries(occupancy.occupancy).map(([square, piece]) => (
-// <Piece
-//   key={square}
-//   type={piece!.piece}
-//   colour={piece!.colour}
-//   position={square}
-//   moves={moves.moves[square]!}
-//   set={setActiveSquare}
-// />
-// ))}

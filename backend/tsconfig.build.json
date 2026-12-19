@@ -7,16 +7,16 @@
 		// 	"node"
 		// ],
 		"rootDir": "./src",
-		"baseUrl": ".", /* Specify the base directory to resolve non-relative module names. */
+		// "baseUrl": ".", /* Specify the base directory to resolve non-relative module names. */
 		"outDir": "dist", /* Specify an output folder for all emitted files. */
 		// "module": "nodenext",
 		// "moduleResolution": "nodenext",
 		"paths": {
 			"models/*": [
-				"src/shared/db/models/*"
+				"./src/shared/db/models/*"
 			],
 			"@/*": [
-				"src/*"
+				"./src/*"
 			]
 		},
 	},
