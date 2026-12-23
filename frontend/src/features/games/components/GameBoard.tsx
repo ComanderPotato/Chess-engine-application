@@ -1,74 +1,72 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./GameBoard.css";
 import Piece from "./Piece";
 import HintSquare from "./HintSquare";
 import { useGameState } from "../hooks/useGameState.hook";
-import type { Move } from "../types/game.types";
 import { useGameMoves } from "../hooks/useGameMoves.hook";
 import PromotionModal from "./PromotionModal";
-// import { sharedTest } from "@chess/shared";
-import { useDragPiece } from "../hooks/useDragPiece.hook";
-
-// interface MoveState {
-//     from: string | null;
-//     to: string | null;
-// }
-export function usePiece() {
-  const [from, setFrom] = useState<string | null>(null);
-  const [activeMoves, setActiveMoves] = useState<Move[] | null>(null);
-
-  return {
-    from,
-    setFrom,
-    activeMoves,
-    setActiveMoves,
-  };
-}
+import { useActivePiece } from "../hooks/useActivePiece.hook";
+import HoverSquare from "./HoverSquare";
 
 export default function GameBoard({ gameId }: { gameId: string }) {
   const [promotionModalOpen, setPromotionModalOpen] = useState(false);
   const { moves, occupancy, refreshGameState } = useGameState(gameId);
-  const {
-    activeMove,
-    setFrom,
-    setDestination,
-    setPromotion,
-    activeMoves,
-    setActiveMoves,
-  } = useGameMoves(gameId, setPromotionModalOpen, refreshGameState);
-  const { activePiece, setActivePiece } = useDragPiece();
+  const { activeMove, setPromotion, updateMoveState } = useGameMoves(
+    gameId,
+    setPromotionModalOpen,
+    refreshGameState,
+  );
 
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const {
+    currentTile,
+    activeMoves,
+    handleMouseUp,
+    handleMouseDown,
+    handleMouseMove,
+  } = useActivePiece(boardRef, moves, updateMoveState);
+  useEffect(() => {
+    const root = document.querySelector("#root") as HTMLElement;
+    if (!root) return;
+
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [handleMouseMove, handleMouseUp, handleMouseDown]);
+
+  const pieces = useMemo(() => {
+    if (!occupancy || !moves) return;
+    return Object.keys(occupancy.occupancy).map((coord) => {
+      const squareOccupancy = occupancy.occupancy[coord]!;
+      return (
+        <Piece
+          key={`occupied-${coord}`}
+          type={squareOccupancy.piece}
+          colour={squareOccupancy.colour}
+          position={coord}
+        />
+      );
+    });
+  }, [occupancy, moves]);
   return (
     <>
-      <div className="board flipped">
-        {occupancy &&
-          moves &&
-          Object.keys(occupancy.occupancy).map((coord) => {
-            const squareOccupancy = occupancy.occupancy[coord]!;
-            const pieceMoves = moves.moves[coord] ?? null;
-            return (
-              <Piece
-                key={`occupied-${coord}`}
-                type={squareOccupancy.piece}
-                colour={squareOccupancy.colour}
-                position={coord}
-                moves={pieceMoves}
-                setFrom={setFrom}
-                setActiveMoves={setActiveMoves}
-                setActivePiece={setActivePiece}
-              />
-            );
-          })}
+      <div className="board" ref={boardRef}>
+        {pieces}
         {activeMoves &&
           activeMoves.map((move) => (
             <HintSquare
               isHidden={false}
-              setDestination={setDestination}
               square={move.to!}
-              isPromotion={move.isPromotion!}
               key={`hint-${move.to!}`}
             />
           ))}
+        {currentTile && <HoverSquare coords={currentTile} />}
         {promotionModalOpen && (
           <PromotionModal
             position={activeMove!.to!}
@@ -76,10 +74,6 @@ export default function GameBoard({ gameId }: { gameId: string }) {
             setPromotion={setPromotion}
           />
         )}
-        {/*     <PromotionModal position={"h8"} side={"white"} />
-        {activeMove && activeMove.to && activeMove.promotion && (
-          <PromotionModal position={activeMove.to} side={"white"} />
-        )}*/}
       </div>
     </>
   );

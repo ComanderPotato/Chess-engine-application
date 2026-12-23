@@ -11,14 +11,10 @@ import "./Square.css";
 
 export default function HintSquare({
   isHidden,
-  setDestination,
   square,
-  isPromotion,
 }: {
   isHidden: boolean;
-  setDestination: (destination: string, isPromotion: boolean) => void;
   square: string;
-  isPromotion: boolean;
 }) {
   // const [file, rank] = getFileRank(square);
 
@@ -26,7 +22,6 @@ export default function HintSquare({
     <div
       className={`hint square-${square} ${isHidden ? "hidden" : ""}`}
 
-      onClick={() => setDestination(square, isPromotion)}
       // style={{
       //   transform: `translate(${file}00%, ${rank}00%)`,
       // }}

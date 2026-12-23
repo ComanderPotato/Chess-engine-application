@@ -4,13 +4,13 @@ export function toFile(square: number): number {
 export function toRank(square: number): number {
   return square >> 3;
 }
-function coordToFile(coord: string): number {
+export function coordToFile(coord: string): number {
   const fileLetter = coord.at(0)!;
   if (fileLetter < "a" || fileLetter > "h")
     throw new Error("Invalid file coordinates");
   return fileLetter.charCodeAt(0) - "a".charCodeAt(0);
 }
-function coordToRank(coord: string): number {
+export function coordToRank(coord: string): number {
   const rankChar = coord.at(1)!;
   if (rankChar < "1" || rankChar > "8")
     throw new Error("Invalid rank coordinates");

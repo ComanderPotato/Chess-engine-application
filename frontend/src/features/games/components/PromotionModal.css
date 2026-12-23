@@ -7,7 +7,7 @@
   position: absolute;
   top: auto;
   width: 12.5%;
-  z-index: 2;
+  z-index: 1000;
 }
 .promotion-piece {
   width: 100%;

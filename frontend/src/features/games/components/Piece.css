@@ -1,14 +1,17 @@
 .piece {
   position: absolute;
-  /* background-image: url("https://assets-themes.chess.com/image/ejgfv/150/bn.png"); */
   background-size: 100%;
   height: 12.5%;
   width: 12.5%;
   cursor: grab;
-  /* transform: translate(100%, 700%); */
+  top: 0px;
+  left: 0px;
 }
-.dragged {
+.piece.dragged {
   cursor: grabbing;
+  /* position: absolute; */
+  z-index: 1000;
+  transform: translate(-50%, -50%);
 }
 .flipped {
   /* transform: scaleX(100%); */
