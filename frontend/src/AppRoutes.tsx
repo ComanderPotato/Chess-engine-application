@@ -34,6 +34,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<App />} />
+
       <Route path="/games/:gameId" element={<GamePage />} />
       <Route path="/register" element={<RegisterPage />} />
     </Routes>
